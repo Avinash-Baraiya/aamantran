@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf7f0">
+<title>આમંત્રણ — Invitation card sender</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Serif+Gujarati:wght@600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --maroon:#8c1a14; --red:#b3261e; --cream:#fbf7f0; --ink:#2b2119;
+  --gold:#b08a3e; --muted:#8a8078; --line:#e6dccb; --green:#1f8a4c;
+  --gj:'Noto Sans Gujarati','Noto Sans',system-ui,sans-serif;
+  --en:'Noto Sans',system-ui,sans-serif;
+  --serif:'Noto Serif Gujarati','Noto Serif',serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{background:#0f1418;font-family:var(--en);color:var(--ink);overscroll-behavior:none}
+.app{position:relative;width:100%;max-width:480px;margin:0 auto;height:100dvh;background:var(--cream);
+     display:flex;flex-direction:column;overflow:hidden}
+@media (min-width:520px){
+  body{padding:14px 0;display:flex;align-items:center;justify-content:center}
+  .app{height:min(900px,calc(100dvh - 28px));border-radius:34px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+}
+main{position:relative;flex:1 1 auto;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;
+        padding:0 18px calc(16px + env(safe-area-inset-bottom));background:var(--cream)}
+.screen.on{display:flex}
+/* ---------- shared bits ---------- */
+.gj{font-family:var(--gj)}
+.en{font-family:var(--en)}
+.btn{width:100%;border:0;border-radius:20px;display:flex;flex-direction:column;align-items:center;
+     justify-content:center;gap:1px;min-height:66px;padding:10px 14px;cursor:pointer;
+     font-family:inherit;-webkit-user-select:none;user-select:none}
+.btn .g{font-family:var(--gj);font-size:24px;font-weight:700;line-height:1.18}
+.btn .e{font-family:var(--en);font-size:11.5px;font-weight:600;letter-spacing:.5px;opacity:.9}
+.btn.primary{background:linear-gradient(180deg,#b3261e,#8c1a14);color:#fff;box-shadow:0 10px 22px rgba(140,26,20,.30)}
+.btn.primary:active{transform:translateY(1px)}
+.btn.go{background:linear-gradient(180deg,#25a35a,#1b8047);color:#fff;box-shadow:0 10px 22px rgba(27,128,71,.26)}
+.btn.ghost{background:#fff;border:2px solid #d8c9ae;color:var(--maroon)}
+.btn.ghost .g{color:var(--maroon)}
+.btn.ghost .e{color:var(--muted)}
+.btn[disabled]{opacity:.45;box-shadow:none}
+.linkish{background:none;border:0;width:100%;padding:10px 6px;display:flex;flex-direction:column;
+         align-items:center;gap:1px;cursor:pointer;font-family:inherit}
+.linkish .g{font-family:var(--gj);font-size:15.5px;font-weight:600;color:#8c6a3f;
+            text-decoration:underline;text-underline-offset:4px}
+.linkish .e{font-family:var(--en);font-size:11px;font-weight:600;color:#a89e93}
+.topbar{flex:0 0 auto;height:52px;display:flex;align-items:center;padding:2px 0 0;gap:8px}
+.back{width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center;
+      font-size:26px;color:#8a8078;cursor:pointer;padding:0;line-height:1}
+.brand{display:flex;flex-direction:column;align-items:center;gap:0;margin-left:auto;margin-right:auto}
+.brand .b1{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--maroon);letter-spacing:.5px}
+.brand .b2{font-family:var(--en);font-size:9.5px;font-weight:700;letter-spacing:2.2px;color:var(--gold);text-transform:uppercase}
+.h{display:flex;flex-direction:column;align-items:center;gap:0;text-align:center}
+.h .g{font-family:var(--gj);font-size:21px;font-weight:700;color:var(--ink);line-height:1.25}
+.h .e{font-family:var(--en);font-size:11.5px;font-weight:600;color:#a89e93}
+/* ---------- S1 ---------- */
+#s1 .stage{flex:1 1 auto;display:flex;align-items:center;justify-content:center;position:relative;padding:4px 0 10px;min-height:0}
+#s1 .cardwrap{position:relative;max-height:100%;display:flex;align-items:center;justify-content:center}
+#s1 canvas{display:block;max-height:100%;max-width:100%;border-radius:10px;
+           box-shadow:0 14px 34px rgba(90,60,20,.28),0 0 0 1px rgba(176,138,62,.35)}
+#s1 .plus{position:absolute;right:-6px;bottom:-10px;width:58px;height:58px;border-radius:50%;
+          background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;
+          font-size:34px;font-weight:300;line-height:1;border:4px solid var(--cream);
+          box-shadow:0 8px 18px rgba(179,38,30,.4);pointer-events:none}
+#s1 .actions{flex:0 0 auto;display:flex;flex-direction:column;gap:2px;padding-top:6px}
+/* ---------- S2 ---------- */
+#s2 .head2{flex:0 0 auto;display:flex;align-items:center;gap:11px;padding:2px 0 14px}
+#s2 .head2 canvas{width:40px;height:auto;border-radius:5px;box-shadow:0 2px 8px rgba(90,60,20,.25)}
+#s2 .head2 .t{display:flex;flex-direction:column}
+#s2 .head2 .t .g{font-family:var(--gj);font-size:17px;font-weight:700;color:var(--ink)}
+#s2 .head2 .t .e{font-family:var(--en);font-size:11px;font-weight:600;color:#a89e93}
+#s2 .head2 .ok{margin-left:auto;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;
+               display:flex;align-items:center;justify-content:center;font-size:16px}
+.field{display:block;background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px 14px 12px;
+       margin-bottom:12px;transition:border-color .15s,box-shadow .15s}
+.field:focus-within{border-color:var(--red);box-shadow:0 0 0 4px rgba(179,38,30,.10)}
+.field .lab{display:flex;flex-direction:column;gap:0;pointer-events:none}
+.field .lab .g{font-family:var(--gj);font-size:13.5px;font-weight:700;color:#8a8078}
+.field .lab .e{font-family:var(--en);font-size:10.5px;font-weight:600;color:#b9afa3}
+.field input{border:0;outline:0;width:100%;padding:5px 0 0;background:transparent;color:var(--ink);
+             font-family:var(--gj);font-size:23px;font-weight:700}
+.field input::placeholder{color:#cdc4b8;font-weight:600}
+.field.num input{font-family:var(--en);letter-spacing:.6px}
+#s2 .add{flex:0 0 auto}
+#s2 .list{flex:1 1 auto;overflow-y:auto;margin:14px -2px 0;padding:0 2px 4px;-webkit-overflow-scrolling:touch}
+#s2 .cnt{display:flex;align-items:baseline;gap:7px;padding:0 2px 8px}
+#s2 .cnt .g{font-family:var(--gj);font-size:14px;font-weight:700;color:var(--maroon)}
+#s2 .cnt .e{font-family:var(--en);font-size:11px;font-weight:600;color:#a89e93}
+.guest{display:flex;align-items:center;gap:11px;background:#fff;border:1.5px solid #eee5d6;
+       border-radius:16px;padding:9px 12px;margin-bottom:9px}
+.guest .av{flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:#f7e9d4;color:var(--maroon);
+           display:flex;align-items:center;justify-content:center;font-family:var(--gj);
+           font-size:18px;font-weight:700}
+.guest .gi{min-width:0;flex:1 1 auto;display:flex;flex-direction:column}
+.guest .gn{font-family:var(--gj);font-size:17px;font-weight:700;line-height:1.3;color:var(--ink);
+           white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.guest .gp{font-family:var(--en);font-size:12.5px;font-weight:600;color:#8a8078}
+.guest .del{flex:0 0 40px;width:40px;height:40px;border:0;background:none;color:#c0b6aa;font-size:19px;
+            cursor:pointer;border-radius:50%}
+#s2 .nextbar{flex:0 0 auto;padding-top:10px;display:none}
+#s2 .nextbar.on{display:block}
+/* ---------- S3 ---------- */
+#s3 .stage{flex:1 1 auto;display:flex;align-items:center;justify-content:center;position:relative;
+           min-height:0;padding:6px 0 4px}
+#s3 .cardwrap{position:relative;display:flex;align-items:center;justify-content:center;max-height:100%}
+#s3 canvas{display:block;max-height:100%;max-width:100%;border-radius:10px;
+           box-shadow:0 14px 34px rgba(90,60,20,.28),0 0 0 1px rgba(176,138,62,.35)}
+.nambox{position:absolute;left:50%;top:75%;transform:translate(-50%,-50%);max-width:88%;
+        padding:4px 8px;border:1.6px dashed rgba(179,38,30,.85);border-radius:7px;
+        background:rgba(255,255,255,.55);cursor:grab;touch-action:none;
+        display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.nambox:active{cursor:grabbing}
+.nambox.pulse{animation:pulse 1.4s ease-in-out infinite;border-color:var(--red);background:rgba(255,255,255,.8)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(179,38,30,.35)}50%{box-shadow:0 0 0 10px rgba(179,38,30,0)}}
+.nambox span{font-family:var(--gj);font-weight:700;color:#4a1a12;line-height:1.35;
+             text-shadow:0 1px 0 rgba(255,255,255,.6)}
+#s3 .hint{flex:0 0 auto;text-align:center;min-height:34px;display:flex;align-items:center;justify-content:center;
+          gap:6px;opacity:0;transition:opacity .2s}
+#s3 .hint.on{opacity:1}
+#s3 .hint .g{font-family:var(--gj);font-size:14px;font-weight:600;color:var(--maroon)}
+#s3 .hint .e{font-family:var(--en);font-size:10.5px;font-weight:600;color:#a89e93}
+#s3 .actions{flex:0 0 auto;display:flex;flex-direction:column;gap:0;padding-top:4px}
+/* ---------- S4 ---------- */
+#s4 .h{padding:2px 0 14px}
+#s4 .rows{flex:1 1 auto;overflow-y:auto;margin:0 -2px;padding:0 2px 6px;-webkit-overflow-scrolling:touch}
+.row{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #eee5d6;
+     border-radius:18px;padding:8px 8px 8px 12px;margin-bottom:10px}
+.row .ri{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:1px}
+.row .rn{font-family:var(--gj);font-size:16px;font-weight:700;line-height:1.28;color:var(--ink);
+         display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row .rp{font-family:var(--en);font-size:12px;font-weight:600;color:#8a8078}
+.row .copy{flex:0 0 46px;width:46px;height:56px;border-radius:14px;border:1.6px solid #e0d3ba;background:#fffdf8;
+           display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;cursor:pointer;
+           color:#8c6a3f;padding:0}
+.row .copy .i{font-size:16px;line-height:1}
+.row .copy .l{font-family:var(--gj);font-size:8.5px;font-weight:700;letter-spacing:0}
+.row .send{flex:0 0 92px;width:92px;height:56px;border-radius:14px;border:0;cursor:pointer;color:#fff;
+           display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+           background:linear-gradient(180deg,#25a35a,#1b8047);box-shadow:0 6px 14px rgba(27,128,71,.26)}
+.row .send .g{font-family:var(--gj);font-size:19px;font-weight:700;line-height:1.1}
+.row .send .e{font-family:var(--en);font-size:9px;font-weight:700;letter-spacing:.5px;opacity:.92}
+.row .send:active{transform:translateY(1px)}
+#s4 .foot{flex:0 0 auto;padding-top:6px}
+#s4 .priv{display:flex;flex-direction:column;align-items:center;gap:0;padding:0 0 10px}
+#s4 .priv .g{font-family:var(--gj);font-size:11.5px;font-weight:600;color:#a89e93}
+#s4 .priv .e{font-family:var(--en);font-size:10px;font-weight:600;color:#bdb3a8}
+/* ---------- toast + busy ---------- */
+#toast{position:absolute;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));
+       background:#241d18;color:#fff;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;
+       align-items:center;gap:1px;opacity:0;transform:translateY(8px);transition:.22s;pointer-events:none;z-index:40}
+#toast.on{opacity:1;transform:translateY(0)}
+#toast .g{font-family:var(--gj);font-size:15px;font-weight:700;text-align:center}
+#toast .e{font-family:var(--en);font-size:11px;font-weight:600;opacity:.75;text-align:center}
+#busy{position:absolute;inset:0;background:rgba(251,247,240,.86);display:none;flex-direction:column;
+      align-items:center;justify-content:center;gap:12px;z-index:50}
+#busy.on{display:flex}
+#busy .spin{width:38px;height:38px;border-radius:50%;border:3px solid #e2d6c2;border-top-color:var(--red);
+            animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#busy .g{font-family:var(--gj);font-size:17px;font-weight:700;color:var(--maroon)}
+#busy .e{font-family:var(--en);font-size:11.5px;font-weight:600;color:#a89e93}
+#offline{position:absolute;left:0;right:0;top:0;background:#7a1d17;color:#fff;padding:10px 16px;
+         display:none;flex-direction:column;align-items:center;gap:0;z-index:60}
+#offline.on{display:flex}
+#offline .g{font-family:var(--gj);font-size:14px;font-weight:700;text-align:center}
+#offline .e{font-family:var(--en);font-size:10.5px;font-weight:600;opacity:.8;text-align:center}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div id="offline"><span class="g">ઇન્ટરનેટ જોડાણ જોઈએ</span><span class="e">internet needed for the PDF</span></div>
+
+  <main>
+    <!-- ============ 1. upload card ============ -->
+    <section class="screen on" id="s1">
+      <div class="topbar">
+        <div class="brand"><span class="b1">આમંત્રણ</span><span class="b2">Invitation</span></div>
+      </div>
+      <div class="stage">
+        <div class="cardwrap"><canvas id="card1"></canvas><span class="plus">+</span></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="pickCard"><span class="g">કાર્ડ ઉમેરો</span><span class="e">Add your card</span></button>
+        <button class="linkish" id="useSample"><span class="g">નમૂનો કાર્ડ વાપરો</span><span class="e">Use the sample card</span></button>
+      </div>
+      <input type="file" id="fileInput" accept="image/*,.pdf,application/pdf" hidden>
+    </section>
+
+    <!-- ============ 2. add guests ============ -->
+    <section class="screen" id="s2">
+      <div class="topbar"><button class="back" id="back1" aria-label="back">‹</button>
+        <div class="brand"><span class="b1">આમંત્રણ</span><span class="b2">Invitation</span></div>
+        <div style="width:44px"></div></div>
+      <div class="head2">
+        <canvas id="thumb"></canvas>
+        <div class="t"><span class="g">કાર્ડ તૈયાર છે</span><span class="e">Card ready</span></div>
+        <div class="ok">✓</div>
+      </div>
+      <label class="field">
+        <span class="lab"><span class="g">મહેમાનનું નામ</span><span class="e">Guest name</span></span>
+        <input id="name" type="text" autocomplete="off" placeholder="રમેશભાઈ પટેલ અને પરિવાર">
+      </label>
+      <label class="field num">
+        <span class="lab"><span class="g">વોટ્સએપ નંબર</span><span class="e">WhatsApp number</span></span>
+        <input id="phone" type="tel" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="98250 44121">
+      </label>
+      <button class="btn primary add" id="addGuest"><span class="g">ઉમેરો</span><span class="e">Add</span></button>
+      <div class="list" id="guestList"></div>
+      <div class="nextbar" id="nextbar">
+        <button class="btn go" id="toS3"><span class="g">આગળ વધો</span><span class="e">Next</span></button>
+      </div>
+    </section>
+
+    <!-- ============ 3. name on the card ============ -->
+    <section class="screen" id="s3">
+      <div class="topbar"><button class="back" id="back2" aria-label="back">‹</button>
+        <div class="brand"><span class="b1">આમંત્રણ</span><span class="b2">Invitation</span></div>
+        <div style="width:44px"></div></div>
+      <div class="h" style="padding-bottom:6px"><span class="g">નામ કાર્ડ પર આવ્યું</span><span class="e">Name is on the card</span></div>
+      <div class="stage">
+        <div class="cardwrap" id="wrap3">
+          <canvas id="card3"></canvas>
+          <div class="nambox" id="nambox"><span id="nametext"></span></div>
+        </div>
+      </div>
+      <div class="hint" id="dragHint"><span class="g">નામને આંગળીથી ખસેડો</span><span class="e">drag the name</span></div>
+      <div class="actions">
+        <button class="btn primary" id="toS4"><span class="g">બરાબર છે, આગળ</span><span class="e">Looks right, next</span></button>
+        <button class="linkish" id="wrongPos"><span class="g">નામ ખોટી જગ્યાએ છે? અહીં દબાવો</span><span class="e">Name in the wrong place? Tap here</span></button>
+      </div>
+    </section>
+
+    <!-- ============ 4. send ============ -->
+    <section class="screen" id="s4">
+      <div class="topbar"><button class="back" id="back3" aria-label="back">‹</button>
+        <div class="brand"><span class="b1">આમંત્રણ</span><span class="b2">Invitation</span></div>
+        <div style="width:44px"></div></div>
+      <div class="h"><span class="g" id="readyTitle">કાર્ડ તૈયાર</span><span class="e" id="readySub">cards ready</span></div>
+      <div class="rows" id="rows"></div>
+      <div class="foot">
+        <div class="priv"><span class="g">નામ અને નંબર ફોનમાં જ રહે છે</span><span class="e">names and numbers stay on the phone</span></div>
+        <button class="btn ghost" id="dlAll"><span class="g">બધા ડાઉનલોડ કરો</span><span class="e">Download all</span></button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast"><span class="g"></span><span class="e"></span></div>
+  <div id="busy"><div class="spin"></div><span class="g">કાર્ડ બની રહ્યું છે</span><span class="e">making the PDF…</span></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/regenerator-runtime@0.14.1/runtime.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+<script>
+/* =====================================================================
+   આમંત્રણ — one-file, tap-through mockup.
+   No build step, no server, no account. The card never leaves the phone.
+   ===================================================================== */
+(function(){
+'use strict';
+
+var FONT_URL  = 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansGujarati/NotoSansGujarati-Bold.ttf';
+var JSZIP_URL = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+
+var state = {
+  card: null,        // offscreen canvas with the card artwork
+  cardBytes: null,   // PNG bytes handed to the PDF
+  guests: [],
+  pos: { cx: 0.5, cy: 0.75, fs: 0.05 },
+  fontBytes: null
+};
+
+var $ = function(s){ return document.querySelector(s); };
+var clamp = function(v,a,b){ return v<a?a:(v>b?b:v); };
+
+/* ---------------- toast / busy ---------------- */
+var toastTimer = null;
+function toast(g, e){
+  var t = $('#toast');
+  t.querySelector('.g').textContent = g || '';
+  t.querySelector('.e').textContent = e || '';
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 3400);
+}
+function setBusy(on){ $('#busy').classList.toggle('on', !!on); }
+
+/* ---------------- the built-in Gujarati sample card ---------------- */
+var SAMPLE = {
+  om:    'શ્રી ગણેશાય નમઃ',
+  title: 'લગ્નનું આમંત્રણ',
+  bride: 'હેતલ',
+  groom: 'મિતેશ',
+  join:  'સાથે',
+  date:  'રવિવાર, ૨૪ જાન્યુઆરી ૨૦૨૭',
+  venue: 'શ્રી રામજી મંદિર, પાલિતાણા'
+};
+
+function buildSampleCard(){
+  var W = 1000, H = 1300;          // design grid
+  var K = 1.24;                    // draw 24% larger so the PDF stays sharp
+  var c = document.createElement('canvas');
+  c.width = Math.round(W*K); c.height = Math.round(H*K);
+  var x = c.getContext('2d');
+  x.scale(K, K);
+
+  var g = x.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#fef8ec'); g.addColorStop(.5,'#fdf3e0'); g.addColorStop(1,'#fbefd8');
+  x.fillStyle = g; x.fillRect(0,0,W,H);
+
+  function wash(cx,cy,r,col){
+    var rg = x.createRadialGradient(cx,cy,0,cx,cy,r);
+    rg.addColorStop(0,col); rg.addColorStop(1,'rgba(178,38,30,0)');
+    x.fillStyle = rg; x.fillRect(0,0,W,H);
+  }
+  wash(0,0,560,'rgba(178,38,30,.13)');
+  wash(W,H,560,'rgba(178,38,30,.13)');
+
+  x.strokeStyle = '#b08a3e'; x.lineWidth = 7; x.strokeRect(26,26,W-52,H-52);
+  x.strokeStyle = '#cba55e'; x.lineWidth = 2; x.strokeRect(44,44,W-88,H-88);
+
+  function diamond(cx,cy,s,col){
+    x.save(); x.translate(cx,cy); x.rotate(Math.PI/4);
+    x.fillStyle = col; x.fillRect(-s/2,-s/2,s,s); x.restore();
+  }
+  [[60,60],[W-60,60],[60,H-60],[W-60,H-60]].forEach(function(p){ diamond(p[0],p[1],13,'#b08a3e'); });
+
+  x.textAlign = 'center';
+  x.textBaseline = 'alphabetic';
+
+  x.fillStyle = '#8c6a3f';
+  x.font = '600 38px "Noto Serif Gujarati","Noto Sans Gujarati",serif';
+  x.fillText(SAMPLE.om, W/2, 172);
+
+  diamond(W/2, 218, 10, '#b08a3e');
+
+  x.fillStyle = '#8c1a14';
+  x.font = '700 62px "Noto Serif Gujarati","Noto Sans Gujarati",serif';
+  x.fillText(SAMPLE.title, W/2, 318);
+
+  var nf = '700 88px "Noto Serif Gujarati","Noto Sans Gujarati",serif';
+  var sf = '600 40px "Noto Serif Gujarati","Noto Sans Gujarati",serif';
+  x.font = nf;
+  var w1 = x.measureText(SAMPLE.bride).width;
+  var w2 = x.measureText(SAMPLE.groom).width;
+  x.font = sf;
+  var ws = x.measureText(SAMPLE.join).width;
+  var gap = 34;
+  var startX = W/2 - (w1 + w2 + ws + gap*2)/2;
+  x.textAlign = 'left';
+  x.fillStyle = '#4a1a12'; x.font = nf;
+  x.fillText(SAMPLE.bride, startX, 448);
+  x.fillStyle = '#a08a6a'; x.font = sf;
+  x.fillText(SAMPLE.join, startX + w1 + gap, 448);
+  x.fillStyle = '#4a1a12'; x.font = nf;
+  x.fillText(SAMPLE.groom, startX + w1 + gap + ws + gap, 448);
+  x.textAlign = 'center';
+
+  diamond(W/2, 512, 10, '#b08a3e');
+
+  x.fillStyle = '#5b1f16';
+  x.font = '600 44px "Noto Serif Gujarati","Noto Sans Gujarati",serif';
+  x.fillText(SAMPLE.date, W/2, 604);
+
+  x.fillStyle = '#8a7a62';
+  x.font = '400 38px "Noto Serif Gujarati","Noto Sans Gujarati",serif';
+  x.fillText(SAMPLE.venue, W/2, 664);
+
+  // name plate: two rules with a diamond at each end, where the guest name goes
+  x.strokeStyle = 'rgba(176,138,62,.7)'; x.lineWidth = 2;
+  [928, 1012].forEach(function(y){
+    x.beginPath(); x.moveTo(W*0.20, y); x.lineTo(W*0.80, y); x.stroke();
+    diamond(W*0.20, y, 9, '#b08a3e');
+    diamond(W*0.80, y, 9, '#b08a3e');
+  });
+
+  state.card = c;
+  state.cardBytes = null;
+}
+
+/* ---------------- fonts ---------------- */
+function fontsReady(){
+  return new Promise(function(res){
+    var done = false;
+    function fin(){ if(!done){ done = true; res(); } }
+    if (document.fonts && document.fonts.ready && document.fonts.load){
+      try{
+        Promise.all([
+          document.fonts.load('700 88px "Noto Serif Gujarati"', SAMPLE.bride + SAMPLE.title + SAMPLE.date + SAMPLE.venue),
+          document.fonts.load('700 40px "Noto Sans Gujarati"', 'ઉમેરો આગળ વધો મહેમાન')
+        ]).then(fin, fin);
+      }catch(e){ fin(); }
+      document.fonts.ready.then(fin, fin);
+      setTimeout(fin, 3500);
+    } else { setTimeout(fin, 80); }
+  });
+}
+
+/* ---------------- painting ---------------- */
+function paintCanvas(cv){
+  if (!state.card) return;
+  cv.width = state.card.width;
+  cv.height = state.card.height;
+  var x = cv.getContext('2d');
+  x.clearRect(0,0,cv.width,cv.height);
+  x.drawImage(state.card, 0, 0);
+}
+
+function fitCard(stageSel, wrapSel, cvSel){
+  var stage = $(stageSel), wrap = $(wrapSel), cv = $(cvSel);
+  if (!stage || !wrap || !cv || !state.card) return;
+  var aw = stage.clientWidth, ah = stage.clientHeight;
+  if (!aw || !ah) return;
+  var ar = state.card.width / state.card.height;
+  var w = aw, h = w / ar;
+  if (h > ah){ h = ah; w = h * ar; }
+  cv.style.width = w + 'px';  cv.style.height = h + 'px';
+  wrap.style.width = w + 'px'; wrap.style.height = h + 'px';
+}
+
+function refreshCards(){
+  if (!state.card) return;
+  paintCanvas($('#card1'));
+  var th = $('#thumb');
+  th.width = 80;
+  th.height = Math.round(80 * state.card.height / state.card.width);
+  th.getContext('2d').drawImage(state.card, 0, 0, th.width, th.height);
+  paintCanvas($('#card3'));
+  fitCard('#s1 .stage', '#s1 .cardwrap', '#card1');
+  if ($('#s3').classList.contains('on')) layoutS3();
+}
+
+/* ---------------- screens ---------------- */
+function go(id){
+  var all = document.querySelectorAll('.screen');
+  for (var i=0;i<all.length;i++) all[i].classList.toggle('on', all[i].id === id);
+  if (id === 's3'){
+    $('#nametext').textContent = (state.guests[0] || {}).name || '';
+    requestAnimationFrame(function(){ layoutS3(); });
+  }
+  if (id === 's4') renderRows();
+  window.scrollTo(0,0);
+}
+
+/* ---------------- guests ---------------- */
+function saveGuests(){ try{ localStorage.setItem('aamantran.guests', JSON.stringify(state.guests)); }catch(e){} }
+function loadGuests(){
+  try{
+    var raw = localStorage.getItem('aamantran.guests');
+    if (raw){ var g = JSON.parse(raw); if (g && g.length) state.guests = g; }
+  }catch(e){}
+}
+
+var GU = ['૦','૧','૨','૩','૪','૫','૬','૭','૮','૯'];
+function guCount(n){ return String(n).split('').map(function(d){ return GU[+d]; }).join(''); }
+function prettyPhone(p){
+  var s = String(p||'').replace(/\D/g,'');
+  return s.length === 10 ? s.slice(0,5) + ' ' + s.slice(5) : s;
+}
+function initials(name){
+  var t = String(name||'').replace(/^શ્રી\s*/,'').trim();
+  return t ? t.charAt(0) : '?';
+}
+
+function renderGuests(){
+  var list = $('#guestList'), n = state.guests.length;
+  list.innerHTML = '';
+  if (n){
+    var cnt = document.createElement('div'); cnt.className = 'cnt';
+    var cg = document.createElement('span'); cg.className = 'g';
+    cg.textContent = guCount(n) + ' મહેમાન ઉમેરાયા';
+    var ce = document.createElement('span'); ce.className = 'e';
+    ce.textContent = n + (n === 1 ? ' guest added' : ' guests added');
+    cnt.appendChild(cg); cnt.appendChild(ce);
+    list.appendChild(cnt);
+  }
+  state.guests.forEach(function(g, i){
+    var row = document.createElement('div'); row.className = 'guest';
+    var av = document.createElement('div'); av.className = 'av'; av.textContent = initials(g.name);
+    var gi = document.createElement('div'); gi.className = 'gi';
+    var gn = document.createElement('div'); gn.className = 'gn'; gn.textContent = g.name;
+    var gp = document.createElement('div'); gp.className = 'gp'; gp.textContent = prettyPhone(g.phone);
+    gi.appendChild(gn); gi.appendChild(gp);
+    var del = document.createElement('button'); del.className = 'del'; del.setAttribute('aria-label','remove');
+    del.textContent = '✕';
+    del.onclick = function(){ state.guests.splice(i,1); saveGuests(); renderGuests(); };
+    row.appendChild(av); row.appendChild(gi); row.appendChild(del);
+    list.appendChild(row);
+  });
+  $('#nextbar').classList.toggle('on', n > 0);
+}
+
+function addGuest(){
+  var nameEl = $('#name'), phoneEl = $('#phone');
+  var name = (nameEl.value || '').replace(/\s+/g,' ').trim();
+  var phone = (phoneEl.value || '').replace(/\D/g,'');
+  if (phone.length === 12 && phone.slice(0,2) === '91') phone = phone.slice(2);
+  if (!name){ toast('નામ લખો', 'write the guest name'); nameEl.focus(); return; }
+  if (phone.length !== 10){ toast('૧૦ આંકડાનો નંબર લખો', 'write a 10-digit number'); phoneEl.focus(); return; }
+  state.guests.push({ name: name, phone: phone });
+  saveGuests(); renderGuests();
+  nameEl.value = ''; phoneEl.value = '';
+  nameEl.focus();
+  toast('ઉમેરાયું: ' + name, 'added');
+}
+
+/* ---------------- screen 3: the name box ---------------- */
+function layoutS3(){
+  fitCard('#s3 .stage', '#wrap3', '#card3');
+  var wrap = $('#wrap3');
+  var w = wrap.clientWidth || 1;
+  var box = $('#nambox'), span = $('#nametext');
+  var fs = state.pos.fs * w;
+  span.style.fontSize = fs + 'px';
+  var tw = span.getBoundingClientRect().width;
+  var maxW = w * 0.88 - 18;
+  if (tw > maxW && tw > 0){ fs = fs * maxW / tw; span.style.fontSize = fs + 'px'; }
+  box.style.left = (state.pos.cx * 100) + '%';
+  box.style.top  = (state.pos.cy * 100) + '%';
+}
+
+(function(){
+  var drag = null, box = $('#nambox'), wrap = $('#wrap3');
+  box.addEventListener('pointerdown', function(e){
+    if (!wrap.clientWidth) return;
+    try { box.setPointerCapture(e.pointerId); } catch(err){}
+    var r = wrap.getBoundingClientRect();
+    drag = { x: e.clientX, y: e.clientY, cx: state.pos.cx, cy: state.pos.cy, w: r.width, h: r.height };
+    box.classList.remove('pulse');
+    e.preventDefault();
+  });
+  box.addEventListener('pointermove', function(e){
+    if (!drag) return;
+    state.pos.cx = clamp(drag.cx + (e.clientX - drag.x) / drag.w, 0.10, 0.90);
+    state.pos.cy = clamp(drag.cy + (e.clientY - drag.y) / drag.h, 0.06, 0.94);
+    box.style.left = (state.pos.cx * 100) + '%';
+    box.style.top  = (state.pos.cy * 100) + '%';
+    e.preventDefault();
+  });
+  function up(){ drag = null; }
+  box.addEventListener('pointerup', up);
+  box.addEventListener('pointercancel', up);
+})();
+
+/* ---------------- the PDF ---------------- */
+function cardPngBytes(){
+  if (state.cardBytes) return Promise.resolve(state.cardBytes);
+  return new Promise(function(res, rej){
+    state.card.toBlob(function(b){
+      if (!b) return rej(new Error('no png'));
+      b.arrayBuffer().then(function(ab){
+        state.cardBytes = new Uint8Array(ab);
+        res(state.cardBytes);
+      }, rej);
+    }, 'image/png');
+  });
+}
+
+function gujFontBytes(){
+  if (state.fontBytes) return Promise.resolve(state.fontBytes);
+  return fetch(FONT_URL, { cache: 'force-cache' }).then(function(r){
+    if (!r.ok) throw new Error('font ' + r.status);
+    return r.arrayBuffer();
+  }).then(function(ab){
+    state.fontBytes = new Uint8Array(ab);
+    return state.fontBytes;
+  });
+}
+
+/* last resort: draw the name with the phone's own text engine and embed a picture */
+function nameAsImage(text, sizePt){
+  var px = Math.max(30, sizePt * 6);
+  var font = '700 ' + px + 'px "Noto Sans Gujarati","Noto Sans",sans-serif';
+  var m = document.createElement('canvas').getContext('2d');
+  m.font = font;
+  var tw = Math.ceil(m.measureText(text).width);
+  var c = document.createElement('canvas');
+  c.width = Math.max(8, tw + Math.ceil(px * 0.3));
+  c.height = Math.ceil(px * 1.55);
+  var x = c.getContext('2d');
+  x.font = font;
+  x.fillStyle = '#4a1a12';
+  x.textBaseline = 'middle';
+  x.fillText(text, px * 0.15, c.height / 2);
+  return new Promise(function(res, rej){
+    c.toBlob(function(b){
+      if (!b) return rej(new Error('no png'));
+      b.arrayBuffer().then(function(ab){
+        res({ bytes: new Uint8Array(ab), wPt: c.width / 6, hPt: c.height / 6 });
+      }, rej);
+    }, 'image/png');
+  });
+}
+
+async function buildPdf(guest){
+  if (!window.PDFLib) throw new Error('pdf-lib missing');
+  var PDFDocument = window.PDFLib.PDFDocument, rgb = window.PDFLib.rgb;
+
+  var cardBytes = await cardPngBytes();
+  var fBytes = null;
+  try { fBytes = await gujFontBytes(); } catch(e){ fBytes = null; }
+
+  var cw = state.card.width, ch = state.card.height;
+  var pageW = 420, pageH = pageW * ch / cw;
+  var doc = await PDFDocument.create();
+  var page = doc.addPage([pageW, pageH]);
+  page.drawImage(await doc.embedPng(cardBytes), { x:0, y:0, width:pageW, height:pageH });
+
+  var text = guest.name;
+  var maxW = pageW * 0.86;
+  var size = state.pos.fs * pageW;
+  var cx = state.pos.cx * pageW;
+  var cyTop = state.pos.cy * pageH;
+  var drew = false;
+
+  if (fBytes && window.fontkit){
+    try{
+      doc.registerFontkit(window.fontkit);
+      var font = await doc.embedFont(fBytes, { subset: true });
+      var w = font.widthOfTextAtSize(text, size);
+      if (w > maxW) size = size * maxW / w;
+      w = font.widthOfTextAtSize(text, size);
+      page.drawText(text, {
+        x: cx - w / 2,
+        y: pageH - cyTop - size * 0.36,
+        size: size, font: font, color: rgb(0.29, 0.10, 0.07)
+      });
+      drew = true;
+    }catch(e){ drew = false; }
+  }
+  if (!drew){
+    var img = await nameAsImage(text, size);
+    var png = await doc.embedPng(img.bytes);
+    page.drawImage(png, {
+      x: cx - img.wPt/2, y: pageH - cyTop - img.hPt/2,
+      width: img.wPt, height: img.hPt
+    });
+  }
+  try { doc.setTitle('આમંત્રણ — ' + text); } catch(e){}
+  return await doc.save();
+}
+
+/* ---------------- message + file name ---------------- */
+function messageFor(g){
+  return 'આદરણીય ' + g.name + ',\n'
+       + 'અમારા લગ્નોત્સવમાં આપનું હાર્દિક સ્વાગત છે.\n'
+       + 'હેતલ અને મિતેશ\n'
+       + 'તા. ૨૪ જાન્યુઆરી ૨૦૨૭ • શ્રી રામજી મંદિર, પાલિતાણા';
+}
+function fileNameFor(g, i){
+  var ascii = String(g.name || '').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  return (ascii ? 'Invitation-' + ascii : 'Invitation-' + (i+1)) + '.pdf';
+}
+
+/* ---------------- share / copy / download ---------------- */
+function downloadBlob(blob, name){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 4000);
+}
+
+function copyText(text){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text).catch(function(){ return legacyCopy(text); });
+  }
+  return Promise.resolve(legacyCopy(text));
+}
+function legacyCopy(text){
+  try{
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }catch(e){}
+}
+
+function loadScript(src){
+  return new Promise(function(res, rej){
+    var s = document.createElement('script');
+    s.src = src;
+    s.onload = function(){ res(); };
+    s.onerror = function(){ rej(new Error('load ' + src)); };
+    document.head.appendChild(s);
+  });
+}
+
+function renderRows(){
+  var rows = $('#rows'), n = state.guests.length;
+  $('#readyTitle').textContent = guCount(n) + ' કાર્ડ તૈયાર';
+  $('#readySub').textContent = n + (n === 1 ? ' card ready' : ' cards ready');
+  rows.innerHTML = '';
+  state.guests.forEach(function(g, i){
+    var row = document.createElement('div'); row.className = 'row';
+
+    var ri = document.createElement('div'); ri.className = 'ri';
+    var rn = document.createElement('div'); rn.className = 'rn'; rn.textContent = g.name;
+    var rp = document.createElement('div'); rp.className = 'rp'; rp.textContent = prettyPhone(g.phone);
+    ri.appendChild(rn); ri.appendChild(rp);
+
+    var cp = document.createElement('button'); cp.className = 'copy';
+    cp.innerHTML = '<span class="i">⧉</span><span class="l">કોપી</span>';
+    cp.setAttribute('aria-label','copy the message');
+    cp.onclick = function(){
+      copyText(messageFor(g)).then(function(){
+        toast('સંદેશ કોપી થયો', 'message copied');
+      });
+    };
+
+    var sd = document.createElement('button'); sd.className = 'send';
+    sd.innerHTML = '<span class="g">મોકલો</span><span class="e">SEND</span>';
+    sd.onclick = function(){ sendOne(i, sd); };
+
+    row.appendChild(ri); row.appendChild(cp); row.appendChild(sd);
+    rows.appendChild(row);
+  });
+}
+
+async function sendOne(i, btn){
+  var g = state.guests[i];
+  if (!g) return;
+  if (btn) btn.disabled = true;
+  setBusy(true);
+  var bytes, name = fileNameFor(g, i);
+  try{
+    bytes = await buildPdf(g);
+  }catch(e){
+    setBusy(false);
+    if (btn) btn.disabled = false;
+    toast('કાર્ડ ન બન્યું', 'could not make the PDF — check the internet');
+    return;
+  }
+  setBusy(false);
+  if (btn) btn.disabled = false;
+
+  var file;
+  try { file = new File([bytes], name, { type: 'application/pdf' }); }
+  catch(e){ file = new Blob([bytes], { type: 'application/pdf' }); }
+
+  var msg = messageFor(g);
+  if (navigator.canShare && file.name){
+    try{
+      if (navigator.canShare({ files: [file] })){
+        await navigator.share({ files: [file], text: msg, title: 'આમંત્રણ' });
+        return;
+      }
+    }catch(err){
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  // no share sheet here: hand over the file and the words
+  downloadBlob(new Blob([bytes], { type: 'application/pdf' }), name);
+  copyText(msg).then(function(){
+    toast('PDF ડાઉનલોડ થયું, સંદેશ કોપી થયો', 'PDF downloaded and message copied');
+  });
+}
+
+async function downloadAll(){
+  var n = state.guests.length;
+  if (!n){ toast('પહેલા મહેમાન ઉમેરો', 'add a guest first'); return; }
+  setBusy(true);
+  var items = [];
+  try{
+    for (var i=0;i<n;i++){
+      items.push({ name: fileNameFor(state.guests[i], i), bytes: await buildPdf(state.guests[i]) });
+    }
+  }catch(e){
+    setBusy(false);
+    toast('કાર્ડ ન બન્યું', 'could not make the PDFs — check the internet');
+    return;
+  }
+  setBusy(false);
+
+  try{
+    if (!window.JSZip) await loadScript(JSZIP_URL);
+    var zip = new window.JSZip();
+    items.forEach(function(it){ zip.file(it.name, it.bytes); });
+    var blob = await zip.generateAsync({ type: 'blob' });
+    downloadBlob(blob, 'aamantran-cards.zip');
+    toast('બધા કાર્ડ ડાઉનલોડ થયા', 'all cards downloaded as one zip');
+  }catch(e){
+    items.forEach(function(it){ downloadBlob(new Blob([it.bytes], { type:'application/pdf' }), it.name); });
+    toast('કાર્ડ ડાઉનલોડ થયા', 'cards downloaded one by one');
+  }
+}
+
+/* ---------------- wiring ---------------- */
+function setCardFromImage(img){
+  var maxW = 1500;
+  var scale = Math.min(1, maxW / img.naturalWidth);
+  var c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * scale);
+  c.height = Math.round(img.naturalHeight * scale);
+  var x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0,0,c.width,c.height);
+  x.drawImage(img, 0, 0, c.width, c.height);
+  state.card = c;
+  state.cardBytes = null;
+  refreshCards();
+}
+
+function onFile(file){
+  if (!file) return;
+  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)){
+    toast('PDF હજી નથી — કાર્ડનો ફોટો પસંદ કરો', 'PDF not yet — pick a photo of the card');
+    return;
+  }
+  if (!/^image\//.test(file.type)){
+    toast('ફોટો પસંદ કરો', 'pick an image');
+    return;
+  }
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function(){
+    setCardFromImage(img);
+    URL.revokeObjectURL(url);
+    go('s2');
+    toast('કાર્ડ ઉમેરાયું', 'card added');
+  };
+  img.onerror = function(){
+    URL.revokeObjectURL(url);
+    toast('આ ફોટો ખૂલી શક્યો નહીં', 'could not open this photo');
+  };
+  img.src = url;
+}
+
+function wire(){
+  $('#pickCard').onclick = function(){ $('#fileInput').click(); };
+  $('#fileInput').onchange = function(e){ onFile(e.target.files && e.target.files[0]); };
+  $('#useSample').onclick = function(){ go('s2'); };
+  $('#back1').onclick = function(){ go('s1'); };
+  $('#back2').onclick = function(){ go('s2'); };
+  $('#back3').onclick = function(){ go('s3'); };
+  $('#addGuest').onclick = addGuest;
+  $('#toS3').onclick = function(){ go('s3'); };
+  $('#toS4').onclick = function(){ go('s4'); };
+  $('#dlAll').onclick = downloadAll;
+  $('#wrongPos').onclick = function(){
+    $('#nambox').classList.add('pulse');
+    $('#dragHint').classList.add('on');
+    setTimeout(function(){ $('#dragHint').classList.remove('on'); }, 4200);
+  };
+  $('#name').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); $('#phone').focus(); } });
+  $('#phone').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); addGuest(); } });
+  window.addEventListener('resize', function(){
+    fitCard('#s1 .stage', '#s1 .cardwrap', '#card1');
+    if ($('#s3').classList.contains('on')) layoutS3();
+  });
+}
+
+/* ---------------- boot ---------------- */
+async function boot(){
+  wire();
+  loadGuests();
+  renderGuests();
+  buildSampleCard();          // draw at once, so something is on screen
+  refreshCards();
+  await fontsReady();         // then redraw with the Gujarati webfont once it lands
+  buildSampleCard();
+  refreshCards();
+  if (!window.PDFLib || !window.fontkit){
+    $('#offline').classList.add('on');
+    setTimeout(function(){ $('#offline').classList.remove('on'); }, 6000);
+  }
+}
+boot();
+})();
+</script>
+</body>
+</html>
